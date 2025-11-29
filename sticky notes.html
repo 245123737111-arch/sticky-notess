@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sticky Notes App</title>
+<style>
+ body {
+ font-family: Arial, sans-serif;
+ background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ padding: 30px;
+ }
+ h1 {
+ color: #333;
+ margin-bottom: 20px;
+ }
+ #addNoteBtn {
+ padding: 10px 20px;
+ font-size: 16px;
+ cursor: pointer;
+ border: none;
+ border-radius: 10px;
+ background-color: #ffcc00;
+ margin-bottom: 20px;
+ transition: 0.3s;
+ }
+ #addNoteBtn:hover {
+ background-color: #ffb700;
+ }
+ #notesContainer {  display: flex;
+ flex-wrap: wrap;
+ gap: 15px;
+ justify-content: center;
+ }
+ .note {
+ width: 200px;
+ min-height: 150px;
+ padding: 15px;
+ border-radius: 12px;
+ box-shadow: 3px 3px 10px rgba(0,0,0,0.2);
+ position: relative;
+ background-color: #fff9c4;
+ }
+ .note textarea {
+ width: 100%;
+ height: 100%;
+ border: none;
+ background: transparent;
+ resize: none;
+ font-size: 16px;
+ outline: none;
+ }
+ .deleteBtn {
+ position: absolute;
+ top: 5px;
+ right: 8px;
+ background: rgba(255,255,255,0.7);
+ border: none;
+ border-radius: 50%;
+ width: 25px;
+ height: 25px;
+ cursor: pointer;
+ font-weight: bold;
+ color: #333;
+ }
+ .deleteBtn:hover {
+ background: rgba(255,255,255,1);
+ color: red;
+ }
+</style>
+</head>
+<body>
+<h1>  Sticky Notes Board</h1>
+<button id="addNoteBtn">Add Note</button>
+<div id="notesContainer"></div>
+<script>
+ const notesContainer = document.getElementById('notesContainer');
+ const addNoteBtn = document.getElementById('addNoteBtn');
+ const colors = ['#fff9c4','#ffe082','#ffcc80','#f8bbd0','#b3e5fc','#c8e6c9'];
+ let notes = JSON.parse(localStorage.getItem('stickyNotes') || '[]');
+ function saveNotes() {
+ localStorage.setItem('stickyNotes', JSON.stringify(notes));
+ }
+ function renderNotes() {
+ notesContainer.innerHTML = '';
+ notes.forEach((note, index) => {
+ const div = document.createElement('div');
+ div.className = 'note';
+ div.style.backgroundColor = note.color || colors[Math.floor(Math.random()*colors.length)];
+ const deleteBtn = document.createElement('button');
+ deleteBtn.className = 'deleteBtn';
+ deleteBtn.textContent = '×';
+ deleteBtn.onclick = () => {
+ notes.splice(index, 1);
+ saveNotes();
+ renderNotes();
+ };
+ const textarea = document.createElement('textarea');
+ textarea.value = note.text;
+ textarea.oninput = () => {
+ notes[index].text = textarea.value;
+ saveNotes();
+ };
+ div.appendChild(deleteBtn);
+ div.appendChild(textarea);
+ notesContainer.appendChild(div);
+ });
+ }
+ addNoteBtn.onclick = () => {
+ const color = colors[Math.floor(Math.random()*colors.length)];
+ notes.push({ text: '', color });
+ saveNotes();
+ renderNotes();
+ };
+ renderNotes();
+</script>
+</body>
+</html> 
